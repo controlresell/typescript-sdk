@@ -38,6 +38,17 @@ await client.items.createItem({ name: 'Jacket', photoIds: [photo.id] });
 // test it, list and retry its deliveries, recover the failed ones; listAllEvents catches up the last 7 days.
 const { endpoint, secret } = await client.webhooks.createWebhookEndpoint({ url: 'https://example.com/hooks', eventTypes: ['item.sold'] });
 for await (const event of client.webhooks.listAllEvents({ type: 'item.sold' })) console.log(event.type, event.data.itemId);
+
+// Account, notifications, activity, AI (new in 1.2.0). Every `POST` also takes `{ idempotencyKey }`.
+await client.me.updateMe({}); // also getSubscription, cancelSubscription, pauseSubscription, getGoals, updateGoals (a merge patch)
+await client.notifications.updateNotificationSettings({ dailyRecapHour: 21 }); // and getNotificationSettings
+for await (const entry of client.activity.listAll({ accountId: '<account id>' })) console.log(entry); // listAllItemHistory(42), savedFilters.listAll(), aiPhotos.listAll({ itemId: 42 })
+await client.items.analyzeItem(42); // also getItemAnalysis, updateItemListings, cancelItemAction, updatePlatformListing, getItemPriceEstimation, simulatePurchasePrices, applyPurchasePrices, createItemFromPhotos
+await client.accounts.deleteAccount('<account id>', '<account name>'); // irreversible; also unlockAccount, liftAccountRestriction, getClosetPromotion, setClosetPromotionAuto
+await client.conversations.answerOffer('<conversation id>', '<offer id>', { accept: true }); // also setConversationAi, requestShippingExtension, listConversationItems
+await client.orders.makeOrderInvoice('<order id>'); // also getLabelSettings, updateLabelSettings
+await client.aiPhotos.createAiPhoto({ itemId: 42, sourceFileId: '<file id>', type: '<type>' }); // keepAiPhoto(id), discardAiPhoto(id), getAiPhotoOffer(), listAiRepublicationBackgrounds()
+await client.files.importFile({ url: 'https://example.com/jacket.jpg' });
 ```
 
 Retries (rate limits, 502/503/504, network errors), `Idempotency-Key` on every `POST`, cursor pagination with `for await` and typed errors (`NotFoundError`, `RateLimitError`…) are built in. The client is generated from the API's OpenAPI document (`npm run generate`, code in `src/generated`).

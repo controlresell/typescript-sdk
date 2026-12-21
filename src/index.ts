@@ -1,5 +1,8 @@
 import { type Client, createClient } from './generated/client/index.js';
-import { Accounts, Catalogs, Conversations, Customers, Favorites, Files, Items, Me, Orders, Webhooks } from './generated/sdk.gen.js';
+import {
+  Accounts, Activity, AiPhotos, Catalogs, Conversations, Customers, Favorites, Files, Items, Me, Notifications, Orders, SavedFilters,
+  Webhooks,
+} from './generated/sdk.gen.js';
 import type {
   ListCatalogBrandsData, ListCatalogCategoriesData, ListCatalogColorsData, ListCatalogConditionsData, ListCatalogMaterialsData,
   ListCatalogPackageSizesData, ListCatalogSizesData,
@@ -7,6 +10,12 @@ import type {
   ListLabelsToShipData, ListOrdersData, PublishItemData, RepublishItemData, SendMessageData, SendOfferData, UpdateItemData,
   CreateWebhookEndpointData, ListWebhookDeliveriesData, ListWebhookEventsData, RecoverWebhookDeliveriesData,
   RotateWebhookSecretData, UpdateWebhookEndpointData,
+  AnalyzeItemData, AnswerOfferData, ApplyPurchasePricesData, CancelItemActionData, CancelSubscriptionData, ClosetPromotionAutoRequest,
+  ConversationAiRequest, CreateAiPhotoData, CreateItemFromPhotosData, CreateSavedFilterData, FileImportRequest, ListActivityData,
+  ListAiPhotosData, ListAiRepublicationBackgroundsData, ListItemHistoryData, ListSavedFiltersData,
+  PauseSubscriptionData, RequestShippingExtensionData, SimulateItemPriceEstimationData, SimulatePurchasePricesData,
+  UpdateAiAnalysisSettingsData, UpdateGoalsData, UpdateItemListingsData, UpdateLabelSettingsData, UpdateMeData,
+  UpdateNotificationSettingsData, UpdatePlatformListingData, UpdateSavedFilterData,
 } from './generated/types.gen.js';
 import { ConnectionError, errorOf } from './errors.js';
 import { retryingFetch, type RetryPolicy } from './fetch.js';
@@ -18,7 +27,7 @@ export { paginate, type Page } from './pagination.js';
 export type * from './generated/types.gen.js';
 
 /** The version of this SDK. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 /** The production address of the API. */
 export const DEFAULT_BASE_URL = 'https://api.controlresell.com';
@@ -81,12 +90,91 @@ export class ControlResell {
   /** The seller the API key acts for. */
   readonly me = {
     getMe: () => this.call(Me.getMe({ client: this.client })),
+    /** Updates the given fields of the seller's profile (a JSON merge patch). */
+    updateMe: (body: UpdateMeData['body']) => this.call(Me.updateMe({ client: this.client, body })),
+    /** The seller's ControlResell subscription. */
+    getSubscription: () => this.call(Me.getSubscription({ client: this.client })),
+    /** Cancels the subscription at the end of the period. */
+    cancelSubscription: (body: CancelSubscriptionData['body']) =>
+      this.call(Me.cancelSubscription({ client: this.client, body })),
+    /** Takes back a cancellation. */
+    undoSubscriptionCancellation: () => this.call(Me.undoSubscriptionCancellation({ client: this.client })),
+    /** Pauses the subscription. */
+    pauseSubscription: (body: PauseSubscriptionData['body']) =>
+      this.call(Me.pauseSubscription({ client: this.client, body })),
+    /** Resumes a paused subscription. */
+    resumeSubscription: () => this.call(Me.resumeSubscription({ client: this.client })),
+    /** The seller's goals. */
+    getGoals: () => this.call(Me.getGoals({ client: this.client })),
+    /** Updates the given goals (a JSON merge patch). */
+    updateGoals: (body: UpdateGoalsData['body']) => this.call(Me.updateGoals({ client: this.client, body })),
+  };
+
+  /** The seller's notification settings. */
+  readonly notifications = {
+    getNotificationSettings: () => this.call(Notifications.getNotificationSettings({ client: this.client })),
+    /** Changes the given settings (a JSON merge patch: what is left out is kept). */
+    updateNotificationSettings: (body: UpdateNotificationSettingsData['body']) =>
+      this.call(Notifications.updateNotificationSettings({ client: this.client, body })),
+  };
+
+  /** The seller's activity feed, most recent first. */
+  readonly activity = {
+    listActivity: (query?: Query<ListActivityData>) => this.call(Activity.listActivity({ client: this.client, query })),
+    listAll: (query?: Omit<Query<ListActivityData>, 'cursor'>) =>
+      paginate((cursor) => this.activity.listActivity({ ...query, cursor })),
+  };
+
+  /** The seller's saved filters. */
+  readonly savedFilters = {
+    listSavedFilters: (query?: Query<ListSavedFiltersData>) =>
+      this.call(SavedFilters.listSavedFilters({ client: this.client, query })),
+    createSavedFilter: (body: CreateSavedFilterData['body'], options?: WriteOptions) =>
+      this.call(SavedFilters.createSavedFilter({ client: this.client, body, headers: idempotency(options) })),
+    updateSavedFilter: (id: string, body: UpdateSavedFilterData['body']) =>
+      this.call(SavedFilters.updateSavedFilter({ client: this.client, path: { id }, body })),
+    deleteSavedFilter: (id: string) =>
+      this.callEmpty(SavedFilters.deleteSavedFilter({ client: this.client, path: { id } })),
+    listAll: (query?: Omit<Query<ListSavedFiltersData>, 'cursor'>) =>
+      paginate((cursor) => this.savedFilters.listSavedFilters({ ...query, cursor })),
+  };
+
+  /** The AI photos of the seller's items: the offer, the generated photos to keep or discard, the republication backgrounds. */
+  readonly aiPhotos = {
+    getAiPhotoOffer: () => this.call(AiPhotos.getAiPhotoOffer({ client: this.client })),
+    /** Starts the generation of an AI photo. */
+    createAiPhoto: (body: CreateAiPhotoData['body'], options?: WriteOptions) =>
+      this.call(AiPhotos.createAiPhoto({ client: this.client, body, headers: idempotency(options) })),
+    /** The AI photos of an item (`itemId` is required). */
+    listAiPhotos: (query: Query<ListAiPhotosData>) => this.call(AiPhotos.listAiPhotos({ client: this.client, query })),
+    getAiPhoto: (id: string) => this.call(AiPhotos.getAiPhoto({ client: this.client, path: { id } })),
+    keepAiPhoto: (id: string, options?: WriteOptions) =>
+      this.call(AiPhotos.keepAiPhoto({ client: this.client, path: { id }, headers: idempotency(options) })),
+    discardAiPhoto: (id: string, options?: WriteOptions) =>
+      this.call(AiPhotos.discardAiPhoto({ client: this.client, path: { id }, headers: idempotency(options) })),
+    listAiRepublicationBackgrounds: (query?: Query<ListAiRepublicationBackgroundsData>) =>
+      this.call(AiPhotos.listAiRepublicationBackgrounds({ client: this.client, query })),
+    listAll: (query: Omit<Query<ListAiPhotosData>, 'cursor'>) =>
+      paginate((cursor) => this.aiPhotos.listAiPhotos({ ...query, cursor })),
+    listAllRepublicationBackgrounds: (query?: Omit<Query<ListAiRepublicationBackgroundsData>, 'cursor'>) =>
+      paginate((cursor) => this.aiPhotos.listAiRepublicationBackgrounds({ ...query, cursor })),
   };
 
   /** The seller's marketplace accounts. */
   readonly accounts = {
     listAccounts: (query?: Query<ListAccountsData>) => this.call(Accounts.listAccounts({ client: this.client, query })),
     getAccount: (id: string) => this.call(Accounts.getAccount({ client: this.client, path: { id } })),
+    /** Deletes a marketplace account from ControlResell (irreversible); `name` is the account's name, letter for letter. */
+    deleteAccount: (id: string, name: string) =>
+      this.callEmpty(Accounts.deleteAccount({ client: this.client, path: { id }, query: { name } })),
+    /** Releases the lock held on an account. */
+    unlockAccount: (id: string) => this.callEmpty(Accounts.unlockAccount({ client: this.client, path: { id } })),
+    /** Lifts the restriction ControlResell put on an account. */
+    liftAccountRestriction: (id: string) =>
+      this.callEmpty(Accounts.liftAccountRestriction({ client: this.client, path: { id } })),
+    getClosetPromotion: (id: string) => this.call(Accounts.getClosetPromotion({ client: this.client, path: { id } })),
+    setClosetPromotionAuto: (id: string, body: ClosetPromotionAutoRequest) =>
+      this.call(Accounts.setClosetPromotionAuto({ client: this.client, path: { id }, body })),
     listAll: (query?: Omit<Query<ListAccountsData>, 'cursor'>) =>
       paginate((cursor) => this.accounts.listAccounts({ ...query, cursor })),
   };
@@ -115,6 +203,40 @@ export class ControlResell {
       this.call(Items.republishItem({ client: this.client, path: { id }, body, headers: idempotency(options) })),
     listAll: (query?: Omit<Query<ListItemsData>, 'cursor'>) =>
       paginate((cursor) => this.items.listItems({ ...query, cursor })),
+    /** Removes one listing of an item from its marketplace (scheduled). */
+    deleteItemListing: (id: number, listingId: string) =>
+      this.call(Items.deleteItemListing({ client: this.client, path: { id, listingId } })),
+    /** The history of an item, one page at a time. */
+    listItemHistory: (id: number, query?: Query<ListItemHistoryData>) =>
+      this.call(Items.listItemHistory({ client: this.client, path: { id }, query })),
+    listAllItemHistory: (id: number, query?: Omit<Query<ListItemHistoryData>, 'cursor'>) =>
+      paginate((cursor) => this.items.listItemHistory(id, { ...query, cursor })),
+    getItemPriceEstimation: (id: number) => this.call(Items.getItemPriceEstimation({ client: this.client, path: { id } })),
+    simulateItemPriceEstimation: (id: number, body: SimulateItemPriceEstimationData['body']) =>
+      this.call(Items.simulateItemPriceEstimation({ client: this.client, path: { id }, body })),
+    /** Schedules the update of the item's listings from the item. */
+    updateItemListings: (id: number, body?: UpdateItemListingsData['body'], options?: WriteOptions) =>
+      this.call(Items.updateItemListings({ client: this.client, path: { id }, body, headers: idempotency(options) })),
+    /** Cancels a scheduled action of the item. */
+    cancelItemAction: (id: number, body: CancelItemActionData['body'], options?: WriteOptions) =>
+      this.call(Items.cancelItemAction({ client: this.client, path: { id }, body, headers: idempotency(options) })),
+    /** Updates the given fields of the item's listing on one platform (a JSON merge patch). */
+    updatePlatformListing: (id: number, platform: string, body: UpdatePlatformListingData['body']) =>
+      this.call(Items.updatePlatformListing({ client: this.client, path: { id, platform }, body })),
+    /** Starts the AI analysis of an item. */
+    analyzeItem: (id: number, body?: AnalyzeItemData['body'], options?: WriteOptions) =>
+      this.call(Items.analyzeItem({ client: this.client, path: { id }, body, headers: idempotency(options) })),
+    getItemAnalysis: (id: number) => this.call(Items.getItemAnalysis({ client: this.client, path: { id } })),
+    getAiAnalysisSettings: () => this.call(Items.getAiAnalysisSettings({ client: this.client })),
+    updateAiAnalysisSettings: (body: UpdateAiAnalysisSettingsData['body']) =>
+      this.call(Items.updateAiAnalysisSettings({ client: this.client, body })),
+    simulatePurchasePrices: (body: SimulatePurchasePricesData['body']) =>
+      this.call(Items.simulatePurchasePrices({ client: this.client, body })),
+    applyPurchasePrices: (body: ApplyPurchasePricesData['body'], options?: WriteOptions) =>
+      this.call(Items.applyPurchasePrices({ client: this.client, body, headers: idempotency(options) })),
+    /** Creates an item from photos, with the AI analysis. */
+    createItemFromPhotos: (body: CreateItemFromPhotosData['body'], options?: WriteOptions) =>
+      this.call(Items.createItemFromPhotos({ client: this.client, body, headers: idempotency(options) })),
   };
 
   /** The conversations with buyers. */
@@ -130,6 +252,19 @@ export class ControlResell {
     /** Sends the buyer an offer. */
     sendOffer: (id: string, body: SendOfferData['body'], options?: WriteOptions) =>
       this.call(Conversations.sendOffer({ client: this.client, path: { id }, body, headers: idempotency(options) })),
+    /** The items a conversation is about (a single page). */
+    listConversationItems: (id: string) =>
+      this.call(Conversations.listConversationItems({ client: this.client, path: { id } })),
+    /** Accepts or declines an offer. */
+    answerOffer: (id: string, offerId: string, body: AnswerOfferData['body']) =>
+      this.call(Conversations.answerOffer({ client: this.client, path: { id, offerId }, body })),
+    /** Turns the AI replies on or off for a conversation. */
+    setConversationAi: (id: string, body: ConversationAiRequest) =>
+      this.call(Conversations.setConversationAi({ client: this.client, path: { id }, body })),
+    requestShippingExtension: (id: string, body: RequestShippingExtensionData['body'], options?: WriteOptions) =>
+      this.call(Conversations.requestShippingExtension({ client: this.client, path: { id }, body, headers: idempotency(options) })),
+    getShippingExtension: (id: string) =>
+      this.call(Conversations.getShippingExtension({ client: this.client, path: { id } })),
     listAll: (query?: Omit<Query<ListConversationsData>, 'cursor'>) =>
       paginate((cursor) => this.conversations.listConversations({ ...query, cursor })),
     listAllMessages: (id: string, query?: Omit<Query<ListConversationMessagesData>, 'cursor'>) =>
@@ -145,6 +280,12 @@ export class ControlResell {
     /** The labels still to ship, over all the seller's orders (each label names its `orderId`). */
     listLabelsToShip: (query?: Query<ListLabelsToShipData>) =>
       this.call(Orders.listLabelsToShip({ client: this.client, query })),
+    getLabelSettings: () => this.call(Orders.getLabelSettings({ client: this.client })),
+    updateLabelSettings: (body: UpdateLabelSettingsData['body']) =>
+      this.call(Orders.updateLabelSettings({ client: this.client, body })),
+    /** Makes the invoice of an order. */
+    makeOrderInvoice: (id: string, options?: WriteOptions) =>
+      this.call(Orders.makeOrderInvoice({ client: this.client, path: { id }, headers: idempotency(options) })),
     listAll: (query?: Omit<Query<ListOrdersData>, 'cursor'>) =>
       paginate((cursor) => this.orders.listOrders({ ...query, cursor })),
     listAllLabelsToShip: (query?: Omit<Query<ListLabelsToShipData>, 'cursor'>) =>
@@ -168,6 +309,9 @@ export class ControlResell {
     /** Registers a file (jpeg, png, webp, heic or heif, at most 20 MiB): its identifier and the address where to `PUT` its bytes. */
     uploadFile: (body: FileUploadRequest, options?: WriteOptions) =>
       this.call(Files.uploadFile({ client: this.client, body, headers: idempotency(options) })),
+    /** Imports a file from an address (the API fetches it) into the library. */
+    importFile: (body: FileImportRequest, options?: WriteOptions) =>
+      this.call(Files.importFile({ client: this.client, body, headers: idempotency(options) })),
     /** One file of the library, with a signed link to read it; `status` is `PENDING` until its bytes are stored. */
     getFile: (id: string) => this.call(Files.getFile({ client: this.client, path: { id } })),
     /**
