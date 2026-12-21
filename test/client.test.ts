@@ -452,3 +452,115 @@ test('upload throws a typed error when the PUT is refused', async () => {
   const sdk = new ControlResell({ apiKey: KEY, baseUrl: 'https://api.test', fetch });
   await assert.rejects(sdk.files.upload(new Uint8Array([1]), { filename: 'a.jpg', contentType: 'image/jpeg' }), (e: unknown) => e instanceof PermissionDeniedError);
 });
+
+type Route = [name: string, method: string, path: string, idempotent: boolean, call: (sdk: ControlResell) => Promise<unknown>];
+const ID = '0b6f3c1e-8d43-4a4c-9a55-7f1f2c3d4e5f';
+const ROUTES: Route[] = [
+  ['updateMe', 'PATCH', '/me', false, (s) => s.me.updateMe({})],
+  ['getSubscription', 'GET', '/subscription', false, (s) => s.me.getSubscription()],
+  ['cancelSubscription', 'PUT', '/subscription/cancellation', false, (s) => s.me.cancelSubscription({} as never)],
+  ['undoSubscriptionCancellation', 'DELETE', '/subscription/cancellation', false, (s) => s.me.undoSubscriptionCancellation()],
+  ['pauseSubscription', 'PUT', '/subscription/pause', false, (s) => s.me.pauseSubscription({} as never)],
+  ['resumeSubscription', 'DELETE', '/subscription/pause', false, (s) => s.me.resumeSubscription()],
+  ['getGoals', 'GET', '/goals', false, (s) => s.me.getGoals()],
+  ['updateGoals', 'PATCH', '/goals', false, (s) => s.me.updateGoals({})],
+  ['getNotificationSettings', 'GET', '/notifications/settings', false, (s) => s.notifications.getNotificationSettings()],
+  ['updateNotificationSettings', 'PATCH', '/notifications/settings', false, (s) => s.notifications.updateNotificationSettings({})],
+  ['unlockAccount', 'DELETE', `/accounts/${ID}/lock`, false, (s) => s.accounts.unlockAccount(ID)],
+  ['liftAccountRestriction', 'DELETE', `/accounts/${ID}/restriction`, false, (s) => s.accounts.liftAccountRestriction(ID)],
+  ['getClosetPromotion', 'GET', `/accounts/${ID}/closet-promotion`, false, (s) => s.accounts.getClosetPromotion(ID)],
+  ['setClosetPromotionAuto', 'PUT', `/accounts/${ID}/closet-promotion/auto`, false, (s) => s.accounts.setClosetPromotionAuto(ID, {} as never)],
+  ['deleteItemListing', 'DELETE', '/items/42/listings/l1', false, (s) => s.items.deleteItemListing(42, 'l1')],
+  ['getItemPriceEstimation', 'GET', '/items/42/price-estimation', false, (s) => s.items.getItemPriceEstimation(42)],
+  ['simulateItemPriceEstimation', 'POST', '/items/42/price-estimation/simulate', true, (s) => s.items.simulateItemPriceEstimation(42, {} as never)],
+  ['updateItemListings', 'POST', '/items/42/update-listings', true, (s) => s.items.updateItemListings(42)],
+  ['cancelItemAction', 'POST', '/items/42/cancel', true, (s) => s.items.cancelItemAction(42, {} as never)],
+  ['updatePlatformListing', 'PATCH', '/items/42/platform-listings/vinted', false, (s) => s.items.updatePlatformListing(42, 'vinted', {} as never)],
+  ['analyzeItem', 'POST', '/items/42/analysis', true, (s) => s.items.analyzeItem(42)],
+  ['getItemAnalysis', 'GET', '/items/42/analysis', false, (s) => s.items.getItemAnalysis(42)],
+  ['getAiAnalysisSettings', 'GET', '/items/ai-analysis-settings', false, (s) => s.items.getAiAnalysisSettings()],
+  ['updateAiAnalysisSettings', 'PUT', '/items/ai-analysis-settings', false, (s) => s.items.updateAiAnalysisSettings({} as never)],
+  ['simulatePurchasePrices', 'POST', '/items/purchase-prices/simulate', true, (s) => s.items.simulatePurchasePrices({} as never)],
+  ['applyPurchasePrices', 'POST', '/items/purchase-prices/apply', true, (s) => s.items.applyPurchasePrices({} as never)],
+  ['createItemFromPhotos', 'POST', '/items/analysis', true, (s) => s.items.createItemFromPhotos({} as never)],
+  ['listConversationItems', 'GET', '/conversations/c1/items', false, (s) => s.conversations.listConversationItems('c1')],
+  ['answerOffer', 'PUT', '/conversations/c1/offers/o1', false, (s) => s.conversations.answerOffer('c1', 'o1', {} as never)],
+  ['setConversationAi', 'PUT', '/conversations/c1/ai', false, (s) => s.conversations.setConversationAi('c1', {} as never)],
+  ['requestShippingExtension', 'POST', '/conversations/c1/shipping-extension', true, (s) => s.conversations.requestShippingExtension('c1', {} as never)],
+  ['getShippingExtension', 'GET', '/conversations/c1/shipping-extension', false, (s) => s.conversations.getShippingExtension('c1')],
+  ['getLabelSettings', 'GET', '/orders/label-settings', false, (s) => s.orders.getLabelSettings()],
+  ['updateLabelSettings', 'PUT', '/orders/label-settings', false, (s) => s.orders.updateLabelSettings({} as never)],
+  ['makeOrderInvoice', 'POST', '/orders/o1/invoice', true, (s) => s.orders.makeOrderInvoice('o1')],
+  ['createSavedFilter', 'POST', '/saved-filters', true, (s) => s.savedFilters.createSavedFilter({} as never)],
+  ['updateSavedFilter', 'PUT', `/saved-filters/${ID}`, false, (s) => s.savedFilters.updateSavedFilter(ID, {} as never)],
+  ['importFile', 'POST', '/files/import', true, (s) => s.files.importFile({} as never)],
+  ['getAiPhotoOffer', 'GET', '/ai-photos/offer', false, (s) => s.aiPhotos.getAiPhotoOffer()],
+  ['createAiPhoto', 'POST', '/ai-photos', true, (s) => s.aiPhotos.createAiPhoto({} as never)],
+  ['getAiPhoto', 'GET', `/ai-photos/${ID}`, false, (s) => s.aiPhotos.getAiPhoto(ID)],
+  ['keepAiPhoto', 'POST', `/ai-photos/${ID}/keep`, true, (s) => s.aiPhotos.keepAiPhoto(ID)],
+  ['discardAiPhoto', 'POST', `/ai-photos/${ID}/discard`, true, (s) => s.aiPhotos.discardAiPhoto(ID)],
+];
+
+for (const [name, method, path, idempotent, call] of ROUTES) {
+  test(`${name} calls ${method} ${path}${idempotent ? ' with an Idempotency-Key' : ''}`, async () => {
+    const { requests, sdk } = client(() => json({}));
+    await call(sdk);
+    assert.equal(requests[0].method, method);
+    assert.equal(new URL(requests[0].url).pathname, `/api/public/v1${path}`);
+    assert.equal(requests[0].headers.get(IDEMPOTENCY_KEY_HEADER) !== null, idempotent);
+  });
+}
+
+test('deleteAccount sends the name and resolves on 204; deleteSavedFilter resolves on 204', async () => {
+  const { requests, sdk } = client(() => new Response(null, { status: 204 }));
+  await sdk.accounts.deleteAccount(ID, 'My closet');
+  await sdk.savedFilters.deleteSavedFilter(ID);
+  assert.equal(requests[0].method, 'DELETE');
+  assert.equal(new URL(requests[0].url).searchParams.get('name'), 'My closet');
+  assert.equal(new URL(requests[1].url).pathname, `/api/public/v1/saved-filters/${ID}`);
+});
+
+test('a refused account deletion is a typed error', async () => {
+  const { sdk } = client(() => json(envelope('account_name_mismatch'), 422));
+  await assert.rejects(sdk.accounts.deleteAccount(ID, 'x'), (e: unknown) => e instanceof Error && (e as { code?: string }).code === 'account_name_mismatch');
+});
+
+test('a new write keeps the same Idempotency-Key across its retries', async () => {
+  const keys: Array<string | null> = [];
+  const { sdk } = client((request) => {
+    keys.push(request.headers.get(IDEMPOTENCY_KEY_HEADER));
+    return keys.length === 1 ? json(envelope('unavailable'), 503) : json({});
+  });
+  await sdk.aiPhotos.createAiPhoto({} as never);
+  assert.equal(keys.length, 2);
+  assert.equal(keys[0], keys[1]);
+});
+
+test('analyzeItem uses the Idempotency-Key it is given', async () => {
+  const { requests, sdk } = client(() => json({}, 202));
+  await sdk.items.analyzeItem(42, undefined, { idempotencyKey: 'my-key' });
+  assert.equal(requests[0].headers.get(IDEMPOTENCY_KEY_HEADER), 'my-key');
+});
+
+const pages: Array<[string, string, (sdk: ControlResell) => AsyncGenerator<unknown>]> = [
+  ['activity.listAll', '/activity', (s) => s.activity.listAll({ accountId: 'a1' })],
+  ['items.listAllItemHistory', '/items/42/history', (s) => s.items.listAllItemHistory(42, { limit: 1 })],
+  ['savedFilters.listAll', '/saved-filters', (s) => s.savedFilters.listAll({ limit: 1 })],
+  ['aiPhotos.listAll', '/ai-photos', (s) => s.aiPhotos.listAll({ itemId: 42 })],
+  ['aiPhotos.listAllRepublicationBackgrounds', '/ai-photos/republication-backgrounds', (s) => s.aiPhotos.listAllRepublicationBackgrounds({ limit: 1 })],
+];
+
+for (const [name, path, iterate] of pages) {
+  test(`${name} follows the cursor with the same filters`, async () => {
+    const { requests, sdk } = client((request) => new URL(request.url).searchParams.has('cursor')
+      ? json({ data: [{ id: 2 }], nextCursor: null })
+      : json({ data: [{ id: 1 }], nextCursor: 'c2' }));
+    const seen: unknown[] = [];
+    for await (const element of iterate(sdk)) seen.push(element);
+    assert.equal(seen.length, 2);
+    const urls = requests.map((r) => new URL(r.url));
+    assert.equal(urls[0].pathname, `/api/public/v1${path}`);
+    assert.equal(urls[1].searchParams.get('cursor'), 'c2');
+    assert.deepEqual([...urls[1].searchParams.keys()].filter((k) => k !== 'cursor'), [...urls[0].searchParams.keys()]);
+  });
+}

@@ -30,6 +30,15 @@ export type Me = {
     id: number;
     username: string;
     currency?: string | null;
+    language?: string | null;
+};
+
+/**
+ * MeUpdateRequest
+ */
+export type MeUpdateRequest = {
+    username?: string | null;
+    language?: string | null;
 };
 
 /**
@@ -38,6 +47,107 @@ export type Me = {
 export type Money = {
     amount: string;
     currency: string;
+};
+
+/**
+ * SubscriptionPlan
+ */
+export type SubscriptionPlan = {
+    id: number;
+    name: string;
+    quantity: number;
+};
+
+/**
+ * SubscriptionLimit
+ */
+export type SubscriptionLimit = {
+    name: string;
+    included?: number | null;
+    used: number;
+    period?: string | null;
+    extraUnitPrice?: Money | null;
+};
+
+/**
+ * SubscriptionFeature
+ */
+export type SubscriptionFeature = {
+    name: string;
+    included: boolean;
+};
+
+/**
+ * Subscription
+ */
+export type Subscription = {
+    state: string;
+    trialDaysRemaining?: number | null;
+    currentPeriodEnd?: string | null;
+    cancelAt?: string | null;
+    pauseStartsAt?: string | null;
+    resumesAt?: string | null;
+    billingInterval?: string | null;
+    renewalAmount?: Money | null;
+    plans: Array<SubscriptionPlan>;
+    limits: Array<SubscriptionLimit>;
+    features: Array<SubscriptionFeature>;
+};
+
+/**
+ * SubscriptionCancellationRequest
+ */
+export type SubscriptionCancellationRequest = {
+    reason: string;
+    comment?: string | null;
+    competitor?: string | null;
+    missingFeature?: string | null;
+};
+
+/**
+ * SubscriptionPauseRequest
+ */
+export type SubscriptionPauseRequest = {
+    months: number;
+};
+
+/**
+ * Goals
+ */
+export type Goals = {
+    monthlyRevenue?: Money | null;
+    dailyPublications?: number | null;
+    updatedAt?: string | null;
+};
+
+/**
+ * GoalsUpdateRequest
+ */
+export type GoalsUpdateRequest = {
+    monthlyRevenue?: Money | null;
+    dailyPublications?: number | null;
+};
+
+/**
+ * NotificationSettings
+ */
+export type NotificationSettings = {
+    switches: {
+        [key: string]: boolean;
+    };
+    dailyRecapHour: number;
+    accountIds?: Array<string> | null;
+};
+
+/**
+ * NotificationSettingsUpdateRequest
+ */
+export type NotificationSettingsUpdateRequest = {
+    switches?: {
+        [key: string]: boolean;
+    } | null;
+    dailyRecapHour?: number | null;
+    accountIds?: Array<string> | null;
 };
 
 /**
@@ -63,6 +173,44 @@ export type Account = {
 export type AccountPage = {
     data: Array<Account>;
     nextCursor?: string | null;
+};
+
+/**
+ * ClosetPromotionRun
+ */
+export type ClosetPromotionRun = {
+    source: string;
+    status: string;
+    requestedAt: string;
+    startedAt?: string | null;
+    endsAt?: string | null;
+    normalPrice?: Money | null;
+    paidPrice?: Money | null;
+    discountPercent?: number | null;
+    failureReason?: string | null;
+};
+
+/**
+ * ClosetPromotion
+ */
+export type ClosetPromotion = {
+    accountId: string;
+    active?: boolean | null;
+    endsAt?: string | null;
+    readAt?: string | null;
+    auto: boolean;
+    autoSuspendedAt?: string | null;
+    autoAllowed: boolean;
+    pending: boolean;
+    canBuy: boolean;
+    history: Array<ClosetPromotionRun>;
+};
+
+/**
+ * ClosetPromotionAutoRequest
+ */
+export type ClosetPromotionAutoRequest = {
+    enabled: boolean;
 };
 
 /**
@@ -169,6 +317,127 @@ export type ListingPage = {
 };
 
 /**
+ * ScheduledAction
+ */
+export type ScheduledAction = {
+    itemId: number;
+    action: string;
+    accountIds: Array<string>;
+    scheduledAt: string;
+};
+
+/**
+ * ActionFailure
+ */
+export type ActionFailure = {
+    code: string;
+    detail?: string | null;
+    retryPending?: boolean | null;
+};
+
+/**
+ * ItemHistoryEntry
+ */
+export type ItemHistoryEntry = {
+    id: string;
+    itemId: number;
+    type: string;
+    createdAt: string;
+    scheduledFor?: string | null;
+    accountId?: string | null;
+    platform?: string | null;
+    relatedEntryId?: string | null;
+    platformListingId?: string | null;
+    failure?: ActionFailure | null;
+    cancelReason?: string | null;
+};
+
+/**
+ * ItemHistoryPage
+ */
+export type ItemHistoryPage = {
+    data: Array<ItemHistoryEntry>;
+    nextCursor?: string | null;
+};
+
+/**
+ * MoneyRange
+ */
+export type MoneyRange = {
+    min?: Money | null;
+    max?: Money | null;
+};
+
+/**
+ * PriceEstimationPoint
+ */
+export type PriceEstimationPoint = {
+    price: Money;
+    saleProbability30d: number;
+    medianDays?: number | null;
+};
+
+/**
+ * MarketPriceBin
+ */
+export type MarketPriceBin = {
+    from: Money;
+    to: Money;
+    count: number;
+};
+
+/**
+ * MarketPriceDistribution
+ */
+export type MarketPriceDistribution = {
+    bins: Array<MarketPriceBin>;
+    totalSales: number;
+    scope: string;
+};
+
+/**
+ * PriceEstimation
+ */
+export type PriceEstimation = {
+    listingPrice: Money;
+    netPrice: Money;
+    fromModel: boolean;
+    evaluatedPrice: Money;
+    priceRange: MoneyRange;
+    modelVersion?: string | null;
+    saleProbability30d?: number | null;
+    medianDays?: number | null;
+    medianBeyondDays?: number | null;
+    curve?: Array<PriceEstimationPoint> | null;
+    distribution?: MarketPriceDistribution | null;
+};
+
+/**
+ * ItemPriceEstimation
+ */
+export type ItemPriceEstimation = {
+    itemId: number;
+    estimation?: PriceEstimation | null;
+};
+
+/**
+ * ItemPriceSimulationRequest
+ */
+export type ItemPriceSimulationRequest = {
+    name?: string | null;
+    description?: string | null;
+    categoryId?: number | null;
+    brandId?: number | null;
+    sizeId?: number | null;
+    colorIds?: Array<number> | null;
+    state?: number | null;
+    packageSizeId?: number | null;
+    photoCount?: number | null;
+    estimatedPrice?: Money | null;
+    purchasePrice?: Money | null;
+};
+
+/**
  * FavoriteItem
  */
 export type FavoriteItem = {
@@ -210,16 +479,6 @@ export type PublishRequest = {
 };
 
 /**
- * ScheduledAction
- */
-export type ScheduledAction = {
-    itemId: number;
-    action: string;
-    accountIds: Array<string>;
-    scheduledAt: string;
-};
-
-/**
  * PriceDropRequest
  */
 export type PriceDropRequest = {
@@ -232,14 +491,52 @@ export type PriceDropRequest = {
 };
 
 /**
+ * UpdateListingsRequest
+ */
+export type UpdateListingsRequest = {
+    accountIds?: Array<string> | null;
+    includeText?: boolean | null;
+    includePrice?: boolean | null;
+    scheduledAt?: string | null;
+};
+
+/**
+ * RepublishAiPhotos
+ */
+export type RepublishAiPhotos = {
+    enabled: boolean;
+    backgroundIds?: Array<string> | null;
+};
+
+/**
  * RepublishRequest
  */
 export type RepublishRequest = {
     accountIds?: Array<string> | null;
     priceDrop?: PriceDropRequest | null;
     priceVariation?: string | null;
+    targetPrice?: Money | null;
     allowIfDeleted?: boolean | null;
     scheduledAt?: string | null;
+    aiPhotos?: RepublishAiPhotos | null;
+};
+
+/**
+ * CancelActionRequest
+ */
+export type CancelActionRequest = {
+    action: string;
+    accountIds: Array<string>;
+};
+
+/**
+ * CanceledAction
+ */
+export type CanceledAction = {
+    itemId: number;
+    action: string;
+    accountIds: Array<string>;
+    canceled: number;
 };
 
 /**
@@ -275,6 +572,62 @@ export type ItemUpdateRequest = {
 };
 
 /**
+ * PlatformListingUpdateRequest
+ */
+export type PlatformListingUpdateRequest = {
+    price?: Money | null;
+};
+
+/**
+ * PlatformListing
+ */
+export type PlatformListing = {
+    platform: string;
+    price?: Money | null;
+};
+
+/**
+ * ItemAnalysisRequest
+ */
+export type ItemAnalysisRequest = {
+    information?: string | null;
+    autoStyle?: boolean | null;
+    language?: string | null;
+};
+
+/**
+ * ItemAnalysis
+ */
+export type ItemAnalysis = {
+    itemId: number;
+    analysisId?: string | null;
+    status: string;
+    item?: Item | null;
+};
+
+/**
+ * AiAnalysisSettings
+ */
+export type AiAnalysisSettings = {
+    instructions: string;
+    examplesSource: string;
+    titleExamples: Array<string>;
+    descriptionExamples: Array<string>;
+    leboncoinShortDescription: boolean;
+};
+
+/**
+ * AiAnalysisSettingsUpdateRequest
+ */
+export type AiAnalysisSettingsUpdateRequest = {
+    instructions: string;
+    examplesSource: string;
+    titleExamples?: Array<string>;
+    descriptionExamples?: Array<string>;
+    leboncoinShortDescription?: boolean | null;
+};
+
+/**
  * ItemCreateRequest
  */
 export type ItemCreateRequest = {
@@ -307,12 +660,204 @@ export type ItemCreateRequest = {
 };
 
 /**
+ * PurchasePriceRule
+ */
+export type PurchasePriceRule = {
+    allOf: Array<Array<string>>;
+    noneOf?: Array<string>;
+    price: Money;
+    name?: string | null;
+};
+
+/**
+ * PurchasePriceSimulationRequest
+ */
+export type PurchasePriceSimulationRequest = {
+    rules: Array<PurchasePriceRule>;
+    offset?: number | null;
+    limit?: number | null;
+};
+
+/**
+ * PurchasePriceCount
+ */
+export type PurchasePriceCount = {
+    sold: number;
+    unsold: number;
+    total: number;
+};
+
+/**
+ * PurchasePriceItem
+ */
+export type PurchasePriceItem = {
+    id: number;
+    name: string;
+    sold: boolean;
+    rules: Array<number>;
+};
+
+/**
+ * PurchasePriceRuleOutcome
+ */
+export type PurchasePriceRuleOutcome = {
+    rule: number;
+    name?: string | null;
+    price: Money;
+    toWrite: PurchasePriceCount;
+    alreadySet: number;
+    examples: Array<PurchasePriceItem>;
+};
+
+/**
+ * PurchasePriceSimulation
+ */
+export type PurchasePriceSimulation = {
+    items: number;
+    toWrite: PurchasePriceCount;
+    alreadySet: PurchasePriceCount;
+    unmatched: PurchasePriceCount;
+    ambiguous: number;
+    rules: Array<PurchasePriceRuleOutcome>;
+    ambiguousItems: Array<PurchasePriceItem>;
+    unmatchedItems: Array<PurchasePriceItem>;
+    nextOffset?: number | null;
+};
+
+/**
+ * PurchasePriceApplicationRequest
+ */
+export type PurchasePriceApplicationRequest = {
+    rules: Array<PurchasePriceRule>;
+    itemIds?: Array<number> | null;
+    batchSize?: number | null;
+};
+
+/**
+ * PurchasePriceWrite
+ */
+export type PurchasePriceWrite = {
+    id: number;
+    name: string;
+    sold: boolean;
+    rule: number;
+    before?: Money | null;
+    after?: Money | null;
+};
+
+/**
+ * PurchasePriceSkip
+ */
+export type PurchasePriceSkip = {
+    id: number;
+    reason: string;
+};
+
+/**
+ * PurchasePriceApplication
+ */
+export type PurchasePriceApplication = {
+    written: number;
+    remaining: number;
+    items: Array<PurchasePriceWrite>;
+    skipped: Array<PurchasePriceSkip>;
+    errors: Array<PurchasePriceSkip>;
+};
+
+/**
+ * ItemFromPhotosRequest
+ */
+export type ItemFromPhotosRequest = {
+    photoIds: Array<string>;
+    information?: string | null;
+    autoStyle?: boolean | null;
+    language?: string | null;
+};
+
+/**
+ * ActivityItem
+ */
+export type ActivityItem = {
+    id: number;
+    title: string;
+    price?: Money | null;
+};
+
+/**
+ * ActivityPriceChange
+ */
+export type ActivityPriceChange = {
+    from?: Money | null;
+    to?: Money | null;
+};
+
+/**
+ * ActivityMessage
+ */
+export type ActivityMessage = {
+    conversationId?: string | null;
+    buyerLogin?: string | null;
+    preview?: string | null;
+};
+
+/**
+ * ActivityRetrieval
+ */
+export type ActivityRetrieval = {
+    fetchedCount: number;
+    processedCount: number;
+};
+
+/**
+ * ActivityScenario
+ */
+export type ActivityScenario = {
+    id: string;
+    name: string;
+};
+
+/**
+ * ActivityEvent
+ */
+export type ActivityEvent = {
+    id: string;
+    kind: string;
+    status: string;
+    at: string;
+    plannedAt?: string | null;
+    origin?: string | null;
+    accountId?: string | null;
+    platform?: string | null;
+    item?: ActivityItem | null;
+    priceChange?: ActivityPriceChange | null;
+    failure?: ActionFailure | null;
+    cancelReason?: string | null;
+    lateReason?: string | null;
+    blockedUntil?: string | null;
+    message?: ActivityMessage | null;
+    offerStatus?: string | null;
+    retrieval?: ActivityRetrieval | null;
+    scenario?: ActivityScenario | null;
+    asDraft?: boolean | null;
+};
+
+/**
+ * ActivityPage
+ */
+export type ActivityPage = {
+    data: Array<ActivityEvent>;
+    nextCursor?: string | null;
+};
+
+/**
  * Offer
  */
 export type Offer = {
+    id: string;
     price: Money;
     originalPrice: Money;
     status: string;
+    transactionId?: string | null;
 };
 
 /**
@@ -340,6 +885,7 @@ export type Conversation = {
     buyerId?: string | null;
     unread: boolean;
     pinned: boolean;
+    aiEnabled: boolean;
     lastMessage?: Message | null;
     lastMessageAt?: string | null;
     updatedAt: string;
@@ -369,11 +915,62 @@ export type SendMessageRequest = {
 };
 
 /**
+ * ConversationItem
+ */
+export type ConversationItem = {
+    id: number;
+    name: string;
+    sku?: string | null;
+    sold: boolean;
+    link?: string | null;
+    listingId?: string | null;
+    price?: Money | null;
+    transactionIds: Array<string>;
+};
+
+/**
+ * ConversationItemPage
+ */
+export type ConversationItemPage = {
+    data: Array<ConversationItem>;
+    nextCursor?: string | null;
+};
+
+/**
  * SendOfferRequest
  */
 export type SendOfferRequest = {
     price: Money;
     transactionId?: string | null;
+};
+
+/**
+ * AnswerOfferRequest
+ */
+export type AnswerOfferRequest = {
+    accept: boolean;
+};
+
+/**
+ * ConversationAiRequest
+ */
+export type ConversationAiRequest = {
+    enabled: boolean;
+};
+
+/**
+ * ShippingExtension
+ */
+export type ShippingExtension = {
+    state: string;
+    orderId?: string | null;
+};
+
+/**
+ * ShippingExtensionRequest
+ */
+export type ShippingExtensionRequest = {
+    orderId: string;
 };
 
 /**
@@ -408,30 +1005,21 @@ export type CustomerPage = {
 };
 
 /**
- * FileUploadRequest
+ * LabelSettings
  */
-export type FileUploadRequest = {
-    filename: string;
-    contentType: string;
-    size: number;
+export type LabelSettings = {
+    disableAutomaticLabelCreation: boolean;
+    dropOffType: string;
+    titleType: string;
 };
 
 /**
- * FileUpload
+ * LabelSettingsUpdateRequest
  */
-export type FileUpload = {
-    id: string;
-    uploadUrl: string;
-};
-
-/**
- * File
- */
-export type File = {
-    id: string;
-    status?: string | null;
-    url: string;
-    createdAt: string;
+export type LabelSettingsUpdateRequest = {
+    disableAutomaticLabelCreation: boolean;
+    dropOffType: string;
+    titleType: string;
 };
 
 /**
@@ -491,6 +1079,127 @@ export type Order = {
 export type OrderPage = {
     data: Array<Order>;
     nextCursor?: string | null;
+};
+
+/**
+ * OrderInvoice
+ */
+export type OrderInvoice = {
+    id: string;
+    number: string;
+    orderId: string;
+    status: string;
+    issueDate: string;
+    total: Money;
+    pdfUrl?: string | null;
+};
+
+/**
+ * CountRange
+ */
+export type CountRange = {
+    min?: number | null;
+    max?: number | null;
+};
+
+/**
+ * DateRange
+ */
+export type DateRange = {
+    from?: string | null;
+    to?: string | null;
+};
+
+/**
+ * TimeRange
+ */
+export type TimeRange = {
+    from: string;
+    to: string;
+};
+
+/**
+ * SavedFilterCriteria
+ */
+export type SavedFilterCriteria = {
+    accountIds?: Array<string> | null;
+    platforms?: Array<string> | null;
+    transactionType?: string | null;
+    categoryIds?: Array<number> | null;
+    brandIds?: Array<number> | null;
+    sizeIds?: Array<number> | null;
+    labelIds?: Array<number> | null;
+    estimatedPrice?: MoneyRange | null;
+    favoritesCount?: CountRange | null;
+    viewsCount?: CountRange | null;
+    purchaseDate?: DateRange | null;
+    sellingDate?: DateRange | null;
+    timeRanges?: Array<TimeRange> | null;
+};
+
+/**
+ * SavedFilter
+ */
+export type SavedFilter = {
+    id: string;
+    criteria: SavedFilterCriteria;
+};
+
+/**
+ * SavedFilterPage
+ */
+export type SavedFilterPage = {
+    data: Array<SavedFilter>;
+    nextCursor?: string | null;
+};
+
+/**
+ * SavedFilterCreateRequest
+ */
+export type SavedFilterCreateRequest = {
+    criteria: SavedFilterCriteria;
+};
+
+/**
+ * SavedFilterUpdateRequest
+ */
+export type SavedFilterUpdateRequest = {
+    criteria: SavedFilterCriteria;
+};
+
+/**
+ * FileUploadRequest
+ */
+export type FileUploadRequest = {
+    filename: string;
+    contentType: string;
+    size: number;
+};
+
+/**
+ * FileUpload
+ */
+export type FileUpload = {
+    id: string;
+    uploadUrl: string;
+};
+
+/**
+ * FileImportRequest
+ */
+export type FileImportRequest = {
+    url: string;
+    filename?: string | null;
+};
+
+/**
+ * File
+ */
+export type File = {
+    id: string;
+    status?: string | null;
+    url: string;
+    createdAt: string;
 };
 
 /**
@@ -765,6 +1474,84 @@ export type WebhookEventTypeList = {
     data: Array<WebhookEventType>;
 };
 
+/**
+ * AiPhotoTypeOffer
+ */
+export type AiPhotoTypeOffer = {
+    type: string;
+    credits: number;
+    aiGenerated: boolean;
+    worn: boolean;
+    available: boolean;
+};
+
+/**
+ * AiPhotoOffer
+ */
+export type AiPhotoOffer = {
+    types: Array<AiPhotoTypeOffer>;
+    consentGiven: boolean;
+};
+
+/**
+ * AiPhotoCreateRequest
+ */
+export type AiPhotoCreateRequest = {
+    itemId: number;
+    sourceFileId: string;
+    type: string;
+    instructions?: string | null;
+    backgroundId?: string | null;
+    requestId?: string | null;
+};
+
+/**
+ * AiPhoto
+ */
+export type AiPhoto = {
+    id: string;
+    itemId?: number | null;
+    sourceFileId: string;
+    type: string;
+    instructions?: string | null;
+    credits: number;
+    status: string;
+    failureReason?: string | null;
+    photo?: File | null;
+    aiGenerated: boolean;
+    conditionChecked: boolean;
+    backgroundId?: string | null;
+    createdAt: string;
+    closedAt?: string | null;
+};
+
+/**
+ * AiPhotoPage
+ */
+export type AiPhotoPage = {
+    data: Array<AiPhoto>;
+    nextCursor?: string | null;
+};
+
+/**
+ * AiRepublicationBackground
+ */
+export type AiRepublicationBackground = {
+    id: string;
+    name: string;
+    category?: string | null;
+    imageUrl: string;
+    thumbnailUrl?: string | null;
+};
+
+/**
+ * AiRepublicationBackgroundPage
+ */
+export type AiRepublicationBackgroundPage = {
+    data: Array<AiRepublicationBackground>;
+    nextCursor?: string | null;
+};
+
 export type GetMeData = {
     body?: never;
     path?: never;
@@ -801,6 +1588,512 @@ export type GetMeResponses = {
 };
 
 export type GetMeResponse = GetMeResponses[keyof GetMeResponses];
+
+export type UpdateMeData = {
+    body: MeUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/me';
+};
+
+export type UpdateMeErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `users_username_invalid`, `users_language_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateMeError = UpdateMeErrors[keyof UpdateMeErrors];
+
+export type UpdateMeResponses = {
+    /**
+     * The seller, as stored.
+     */
+    200: Me;
+};
+
+export type UpdateMeResponse = UpdateMeResponses[keyof UpdateMeResponses];
+
+export type GetSubscriptionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/subscription';
+};
+
+export type GetSubscriptionErrors = {
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetSubscriptionError = GetSubscriptionErrors[keyof GetSubscriptionErrors];
+
+export type GetSubscriptionResponses = {
+    /**
+     * The subscription.
+     */
+    200: Subscription;
+};
+
+export type GetSubscriptionResponse = GetSubscriptionResponses[keyof GetSubscriptionResponses];
+
+export type UndoSubscriptionCancellationData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/subscription/cancellation';
+};
+
+export type UndoSubscriptionCancellationErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `subscription:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused like on the app's Subscription page, nothing changed: `subscriptions_none`, `subscriptions_contact_support`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The change is done but the subscription could not be read back (`subscriptions_changed_unread`): read it with `GET /subscription`; sending the same change again changes nothing.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UndoSubscriptionCancellationError = UndoSubscriptionCancellationErrors[keyof UndoSubscriptionCancellationErrors];
+
+export type UndoSubscriptionCancellationResponses = {
+    /**
+     * The subscription, without `cancelAt`.
+     */
+    200: Subscription;
+};
+
+export type UndoSubscriptionCancellationResponse = UndoSubscriptionCancellationResponses[keyof UndoSubscriptionCancellationResponses];
+
+export type CancelSubscriptionData = {
+    body: SubscriptionCancellationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/subscription/cancellation';
+};
+
+export type CancelSubscriptionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `subscription:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused like on the app's Subscription page, nothing changed: `subscriptions_none`, `subscriptions_contact_support`, `subscriptions_request_in_progress`, `subscriptions_period_end_unsettled`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The change is done but the subscription could not be read back (`subscriptions_changed_unread`): read it with `GET /subscription`; sending the same change again changes nothing.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type CancelSubscriptionError = CancelSubscriptionErrors[keyof CancelSubscriptionErrors];
+
+export type CancelSubscriptionResponses = {
+    /**
+     * The subscription, `CANCELING` (or `PAUSED`, `GRACE_PERIOD`) with `cancelAt`.
+     */
+    200: Subscription;
+};
+
+export type CancelSubscriptionResponse = CancelSubscriptionResponses[keyof CancelSubscriptionResponses];
+
+export type ResumeSubscriptionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/subscription/pause';
+};
+
+export type ResumeSubscriptionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `subscription:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused like on the app's Subscription page, nothing changed: `subscriptions_none`, `subscriptions_contact_support`, `subscriptions_resume_not_allowed`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The change is done but the subscription could not be read back (`subscriptions_changed_unread`): read it with `GET /subscription`; sending the same change again changes nothing.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ResumeSubscriptionError = ResumeSubscriptionErrors[keyof ResumeSubscriptionErrors];
+
+export type ResumeSubscriptionResponses = {
+    /**
+     * The subscription, without a pause.
+     */
+    200: Subscription;
+};
+
+export type ResumeSubscriptionResponse = ResumeSubscriptionResponses[keyof ResumeSubscriptionResponses];
+
+export type PauseSubscriptionData = {
+    body: SubscriptionPauseRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/subscription/pause';
+};
+
+export type PauseSubscriptionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `subscriptions_invalid_pause_duration`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `subscription:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused like on the app's Subscription page, nothing changed: `subscriptions_none`, `subscriptions_contact_support`, `subscriptions_not_pausable`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The change is done but the subscription could not be read back (`subscriptions_changed_unread`): read it with `GET /subscription`; sending the same change again changes nothing.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type PauseSubscriptionError = PauseSubscriptionErrors[keyof PauseSubscriptionErrors];
+
+export type PauseSubscriptionResponses = {
+    /**
+     * The subscription, with `pauseStartsAt` and `resumesAt`.
+     */
+    200: Subscription;
+};
+
+export type PauseSubscriptionResponse = PauseSubscriptionResponses[keyof PauseSubscriptionResponses];
+
+export type GetGoalsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/goals';
+};
+
+export type GetGoalsErrors = {
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetGoalsError = GetGoalsErrors[keyof GetGoalsErrors];
+
+export type GetGoalsResponses = {
+    /**
+     * The goals.
+     */
+    200: Goals;
+};
+
+export type GetGoalsResponse = GetGoalsResponses[keyof GetGoalsResponses];
+
+export type UpdateGoalsData = {
+    body: GoalsUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/goals';
+};
+
+export type UpdateGoalsErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `invalid_goal`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused by a business rule (`currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateGoalsError = UpdateGoalsErrors[keyof UpdateGoalsErrors];
+
+export type UpdateGoalsResponses = {
+    /**
+     * The goals, as stored.
+     */
+    200: Goals;
+};
+
+export type UpdateGoalsResponse = UpdateGoalsResponses[keyof UpdateGoalsResponses];
+
+export type GetNotificationSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/notifications/settings';
+};
+
+export type GetNotificationSettingsErrors = {
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetNotificationSettingsError = GetNotificationSettingsErrors[keyof GetNotificationSettingsErrors];
+
+export type GetNotificationSettingsResponses = {
+    /**
+     * The settings.
+     */
+    200: NotificationSettings;
+};
+
+export type GetNotificationSettingsResponse = GetNotificationSettingsResponses[keyof GetNotificationSettingsResponses];
+
+export type UpdateNotificationSettingsData = {
+    body: NotificationSettingsUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/notifications/settings';
+};
+
+export type UpdateNotificationSettingsErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `notification_preferences_recap_hour_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`notification_preferences_account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateNotificationSettingsError = UpdateNotificationSettingsErrors[keyof UpdateNotificationSettingsErrors];
+
+export type UpdateNotificationSettingsResponses = {
+    /**
+     * The settings, as they read once the save is written.
+     */
+    200: NotificationSettings;
+};
+
+export type UpdateNotificationSettingsResponse = UpdateNotificationSettingsResponses[keyof UpdateNotificationSettingsResponses];
 
 export type ListAccountsData = {
     body?: never;
@@ -860,6 +2153,73 @@ export type ListAccountsResponses = {
 
 export type ListAccountsResponse = ListAccountsResponses[keyof ListAccountsResponses];
 
+export type DeleteAccountData = {
+    body?: never;
+    path: {
+        /**
+         * The account's identifier, a UUID.
+         */
+        id: string;
+    };
+    query: {
+        /**
+         * The account's `name`, letter for letter, case included.
+         */
+        name: string;
+    };
+    url: '/api/public/v1/accounts/{id}';
+};
+
+export type DeleteAccountErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `accounts:delete` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by a business rule (`account_name_mismatch`, `account_name_not_distinct`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteAccountError = DeleteAccountErrors[keyof DeleteAccountErrors];
+
+export type DeleteAccountResponses = {
+    /**
+     * Deleted.
+     */
+    204: void;
+};
+
+export type DeleteAccountResponse = DeleteAccountResponses[keyof DeleteAccountResponses];
+
 export type GetAccountData = {
     body?: never;
     path: {
@@ -917,6 +2277,250 @@ export type GetAccountResponses = {
 };
 
 export type GetAccountResponse = GetAccountResponses[keyof GetAccountResponses];
+
+export type UnlockAccountData = {
+    body?: never;
+    path: {
+        /**
+         * The account's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/accounts/{id}/lock';
+};
+
+export type UnlockAccountErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `accounts:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by the state of the account or of the subscription (`account_not_locked`, `subscriptions_paused`): nothing was done, see `error.message` and `error.params`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The subscription cannot be checked right now (`subscriptions_state_unavailable`): retry in a few minutes.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UnlockAccountError = UnlockAccountErrors[keyof UnlockAccountErrors];
+
+export type UnlockAccountResponses = {
+    /**
+     * Unlocked: the account is `CONNECTED` again.
+     */
+    204: void;
+};
+
+export type UnlockAccountResponse = UnlockAccountResponses[keyof UnlockAccountResponses];
+
+export type LiftAccountRestrictionData = {
+    body?: never;
+    path: {
+        /**
+         * The account's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/accounts/{id}/restriction';
+};
+
+export type LiftAccountRestrictionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `accounts:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by the state of the account or of the subscription (`account_not_restricted`): nothing was done, see `error.message` and `error.params`.
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type LiftAccountRestrictionError = LiftAccountRestrictionErrors[keyof LiftAccountRestrictionErrors];
+
+export type LiftAccountRestrictionResponses = {
+    /**
+     * Lifted: `restrictedUntil` is `null` again.
+     */
+    204: void;
+};
+
+export type LiftAccountRestrictionResponse = LiftAccountRestrictionResponses[keyof LiftAccountRestrictionResponses];
+
+export type GetClosetPromotionData = {
+    body?: never;
+    path: {
+        /**
+         * The account's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/accounts/{id}/closet-promotion';
+};
+
+export type GetClosetPromotionErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`, `closet_promotion_refused`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `accounts:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetClosetPromotionError = GetClosetPromotionErrors[keyof GetClosetPromotionErrors];
+
+export type GetClosetPromotionResponses = {
+    /**
+     * The Vitrine of the account.
+     */
+    200: ClosetPromotion;
+};
+
+export type GetClosetPromotionResponse = GetClosetPromotionResponses[keyof GetClosetPromotionResponses];
+
+export type SetClosetPromotionAutoData = {
+    body: ClosetPromotionAutoRequest;
+    path: {
+        /**
+         * The account's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/accounts/{id}/closet-promotion/auto';
+};
+
+export type SetClosetPromotionAutoErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `closet_promotion_refused`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`), or the automatic Vitrine needs Business or above (`closet_promotion_auto_requires_business`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `closet_promotion:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type SetClosetPromotionAutoError = SetClosetPromotionAutoErrors[keyof SetClosetPromotionAutoErrors];
+
+export type SetClosetPromotionAutoResponses = {
+    /**
+     * The Vitrine of the account, with its `auto`.
+     */
+    200: ClosetPromotion;
+};
+
+export type SetClosetPromotionAutoResponse = SetClosetPromotionAutoResponses[keyof SetClosetPromotionAutoResponses];
 
 export type ListItemsData = {
     body?: never;
@@ -1295,6 +2899,263 @@ export type ListItemListingsResponses = {
 
 export type ListItemListingsResponse = ListItemListingsResponses[keyof ListItemListingsResponses];
 
+export type DeleteItemListingData = {
+    body?: never;
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+        /**
+         * The listing's identifier, a UUID: an `id` of `GET /items/{id}/listings`.
+         */
+        listingId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/listings/{listingId}';
+};
+
+export type DeleteItemListingErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`, `listing_not_found`, `account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The listing is not online (`listing_not_online`, `params.status`), or a delete of the item on that account is still running (`listing_delete_in_progress`, `params.accountId`, `params.startedAt`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`listing_delete_refused`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteItemListingError = DeleteItemListingErrors[keyof DeleteItemListingErrors];
+
+export type DeleteItemListingResponses = {
+    /**
+     * The delete is sent to the listing's account.
+     */
+    202: ScheduledAction;
+};
+
+export type DeleteItemListingResponse = DeleteItemListingResponses[keyof DeleteItemListingResponses];
+
+export type ListItemHistoryData = {
+    body?: never;
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+    };
+    query?: {
+        /**
+         * Page size, 1 to 100 (50 by default).
+         */
+        limit?: number;
+        /**
+         * The `nextCursor` of the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/api/public/v1/items/{id}/history';
+};
+
+export type ListItemHistoryErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListItemHistoryError = ListItemHistoryErrors[keyof ListItemHistoryErrors];
+
+export type ListItemHistoryResponses = {
+    /**
+     * A page of the item's history.
+     */
+    200: ItemHistoryPage;
+};
+
+export type ListItemHistoryResponse = ListItemHistoryResponses[keyof ListItemHistoryResponses];
+
+export type GetItemPriceEstimationData = {
+    body?: never;
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/price-estimation';
+};
+
+export type GetItemPriceEstimationErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetItemPriceEstimationError = GetItemPriceEstimationErrors[keyof GetItemPriceEstimationErrors];
+
+export type GetItemPriceEstimationResponses = {
+    /**
+     * The item's price estimation, or `estimation` `null` when there is none.
+     */
+    200: ItemPriceEstimation;
+};
+
+export type GetItemPriceEstimationResponse = GetItemPriceEstimationResponses[keyof GetItemPriceEstimationResponses];
+
+export type SimulateItemPriceEstimationData = {
+    body: ItemPriceSimulationRequest;
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/price-estimation/simulate';
+};
+
+export type SimulateItemPriceEstimationErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`, `brand_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by a business rule (`currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type SimulateItemPriceEstimationError = SimulateItemPriceEstimationErrors[keyof SimulateItemPriceEstimationErrors];
+
+export type SimulateItemPriceEstimationResponses = {
+    /**
+     * The estimation of the item with these values, or `estimation` `null` when there is none.
+     */
+    200: ItemPriceEstimation;
+};
+
+export type SimulateItemPriceEstimationResponse = SimulateItemPriceEstimationResponses[keyof SimulateItemPriceEstimationResponses];
+
 export type ListItemFavoritesData = {
     body?: never;
     path: {
@@ -1522,6 +3383,82 @@ export type DropItemPriceResponses = {
 
 export type DropItemPriceResponse = DropItemPriceResponses[keyof DropItemPriceResponses];
 
+export type UpdateItemListingsData = {
+    body?: UpdateListingsRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/update-listings';
+};
+
+export type UpdateItemListingsErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`, `account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`update_listings_refused`, `item_not_listed`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateItemListingsError = UpdateItemListingsErrors[keyof UpdateItemListingsErrors];
+
+export type UpdateItemListingsResponses = {
+    /**
+     * The update is scheduled on every account named (or the item is online on).
+     */
+    202: ScheduledAction;
+};
+
+export type UpdateItemListingsResponse = UpdateItemListingsResponses[keyof UpdateItemListingsResponses];
+
 export type RepublishItemData = {
     body?: RepublishRequest;
     headers: {
@@ -1566,7 +3503,7 @@ export type RepublishItemErrors = {
      */
     409: ErrorResponse;
     /**
-     * Refused by a business rule (`republish_refused`, `item_not_listed`): see `error.message` and `error.params`.
+     * Refused by a business rule (`republish_refused`, `item_not_listed`, `currency_mismatch`): see `error.message` and `error.params`.
      */
     422: ErrorResponse;
     /**
@@ -1597,6 +3534,633 @@ export type RepublishItemResponses = {
 };
 
 export type RepublishItemResponse = RepublishItemResponses[keyof RepublishItemResponses];
+
+export type CancelItemActionData = {
+    body: CancelActionRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/cancel';
+};
+
+export type CancelItemActionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type CancelItemActionError = CancelItemActionErrors[keyof CancelItemActionErrors];
+
+export type CancelItemActionResponses = {
+    /**
+     * What was canceled.
+     */
+    200: CanceledAction;
+};
+
+export type CancelItemActionResponse = CancelItemActionResponses[keyof CancelItemActionResponses];
+
+export type UpdatePlatformListingData = {
+    body: PlatformListingUpdateRequest;
+    path: {
+        /**
+         * The item's identifier, a number.
+         */
+        id: number;
+        /**
+         * The marketplace of the tab: one of EBAY, ETSY, SHOPIFY, SUMUP, VINTED, VESTIAIRE, LEBONCOIN.
+         */
+        platform: string;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/platform-listings/{platform}';
+};
+
+export type UpdatePlatformListingErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `items_purchase_not_sellable`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`, `account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by a business rule (`currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdatePlatformListingError = UpdatePlatformListingErrors[keyof UpdatePlatformListingErrors];
+
+export type UpdatePlatformListingResponses = {
+    /**
+     * The item's tab on that marketplace, after the write.
+     */
+    200: PlatformListing;
+};
+
+export type UpdatePlatformListingResponse = UpdatePlatformListingResponses[keyof UpdatePlatformListingResponses];
+
+export type GetItemAnalysisData = {
+    body?: never;
+    path: {
+        /**
+         * The item's identifier.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/analysis';
+};
+
+export type GetItemAnalysisErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetItemAnalysisError = GetItemAnalysisErrors[keyof GetItemAnalysisErrors];
+
+export type GetItemAnalysisResponses = {
+    /**
+     * The analysis's state and the item.
+     */
+    200: ItemAnalysis;
+};
+
+export type GetItemAnalysisResponse = GetItemAnalysisResponses[keyof GetItemAnalysisResponses];
+
+export type AnalyzeItemData = {
+    body?: ItemAnalysisRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The item's identifier.
+         */
+        id: number;
+    };
+    query?: never;
+    url: '/api/public/v1/items/{id}/analysis';
+};
+
+export type AnalyzeItemErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `item_analysis_language_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`), or the plan's AI listings are used up (`subscriptions_limit_exceeded`, `params.limit` = `AI_LISTINGS`), nothing started.
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`item_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Nothing started: an analysis of the item still runs (`item_analysis_in_progress`); or the `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`item_analysis_no_photos`, `item_analysis_language_required`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type AnalyzeItemError = AnalyzeItemErrors[keyof AnalyzeItemErrors];
+
+export type AnalyzeItemResponses = {
+    /**
+     * The analysis is started: `PENDING`, without the item.
+     */
+    202: ItemAnalysis;
+};
+
+export type AnalyzeItemResponse = AnalyzeItemResponses[keyof AnalyzeItemResponses];
+
+export type GetAiAnalysisSettingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/items/ai-analysis-settings';
+};
+
+export type GetAiAnalysisSettingsErrors = {
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetAiAnalysisSettingsError = GetAiAnalysisSettingsErrors[keyof GetAiAnalysisSettingsErrors];
+
+export type GetAiAnalysisSettingsResponses = {
+    /**
+     * The settings.
+     */
+    200: AiAnalysisSettings;
+};
+
+export type GetAiAnalysisSettingsResponse = GetAiAnalysisSettingsResponses[keyof GetAiAnalysisSettingsResponses];
+
+export type UpdateAiAnalysisSettingsData = {
+    body: AiAnalysisSettingsUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/items/ai-analysis-settings';
+};
+
+export type UpdateAiAnalysisSettingsErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateAiAnalysisSettingsError = UpdateAiAnalysisSettingsErrors[keyof UpdateAiAnalysisSettingsErrors];
+
+export type UpdateAiAnalysisSettingsResponses = {
+    /**
+     * The settings, as they read once saved.
+     */
+    200: AiAnalysisSettings;
+};
+
+export type UpdateAiAnalysisSettingsResponse = UpdateAiAnalysisSettingsResponses[keyof UpdateAiAnalysisSettingsResponses];
+
+export type SimulatePurchasePricesData = {
+    body: PurchasePriceSimulationRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/items/purchase-prices/simulate';
+};
+
+export type SimulatePurchasePricesErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * Refused by a business rule (`currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type SimulatePurchasePricesError = SimulatePurchasePricesErrors[keyof SimulatePurchasePricesErrors];
+
+export type SimulatePurchasePricesResponses = {
+    /**
+     * What the grid would write.
+     */
+    200: PurchasePriceSimulation;
+};
+
+export type SimulatePurchasePricesResponse = SimulatePurchasePricesResponses[keyof SimulatePurchasePricesResponses];
+
+export type ApplyPurchasePricesData = {
+    body: PurchasePriceApplicationRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/items/purchase-prices/apply';
+};
+
+export type ApplyPurchasePricesErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ApplyPurchasePricesError = ApplyPurchasePricesErrors[keyof ApplyPurchasePricesErrors];
+
+export type ApplyPurchasePricesResponses = {
+    /**
+     * What was written, read back.
+     */
+    200: PurchasePriceApplication;
+};
+
+export type ApplyPurchasePricesResponse = ApplyPurchasePricesResponses[keyof ApplyPurchasePricesResponses];
+
+export type CreateItemFromPhotosData = {
+    body: ItemFromPhotosRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/items/analysis';
+};
+
+export type CreateItemFromPhotosErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `item_analysis_language_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`), or the plan's AI listings are used up (`subscriptions_limit_exceeded`, `params.limit` = `AI_LISTINGS`), nothing created.
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`photo_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`item_analysis_no_photos`, `item_analysis_language_required`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type CreateItemFromPhotosError = CreateItemFromPhotosErrors[keyof CreateItemFromPhotosErrors];
+
+export type CreateItemFromPhotosResponses = {
+    /**
+     * The item is created and its analysis started: `PENDING`, without the item; `Location` is the item's address in the API.
+     */
+    201: ItemAnalysis;
+};
+
+export type CreateItemFromPhotosResponse = CreateItemFromPhotosResponses[keyof CreateItemFromPhotosResponses];
+
+export type ListActivityData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page size, 1 to 100 (50 by default).
+         */
+        limit?: number;
+        /**
+         * The `nextCursor` of the previous page.
+         */
+        cursor?: string;
+        /**
+         * Only the actions dated at or after this instant (inclusive), ISO-8601 with its offset, such as `2026-10-01T00:00:00Z`.
+         */
+        from?: string;
+        /**
+         * Only the actions dated before this instant (exclusive), ISO-8601 with its offset; after `from`.
+         */
+        to?: string;
+        /**
+         * Only these kinds, comma separated (`PUBLICATION,REPUBLICATION`) or repeated. By default every kind but `SALE` and `SCENARIO_WAKEUP`, which come only when named.
+         */
+        kinds?: Array<string>;
+        /**
+         * Only the actions of this marketplace account (`GET /accounts`).
+         */
+        accountId?: string;
+    };
+    url: '/api/public/v1/activity';
+};
+
+export type ListActivityErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read`, or a kind named in `kinds` needs a scope it does not grant (`conversations:read` for a message, `orders:read` for `SALE`) (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListActivityError = ListActivityErrors[keyof ListActivityErrors];
+
+export type ListActivityResponses = {
+    /**
+     * A page of the activity feed.
+     */
+    200: ActivityPage;
+};
+
+export type ListActivityResponse = ListActivityResponses[keyof ListActivityResponses];
 
 export type ListConversationsData = {
     body?: never;
@@ -1893,6 +4457,64 @@ export type SendMessageResponses = {
 
 export type SendMessageResponse = SendMessageResponses[keyof SendMessageResponses];
 
+export type ListConversationItemsData = {
+    body?: never;
+    path: {
+        /**
+         * The conversation's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/conversations/{id}/items';
+};
+
+export type ListConversationItemsErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `conversations:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`conversation_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListConversationItemsError = ListConversationItemsErrors[keyof ListConversationItemsErrors];
+
+export type ListConversationItemsResponses = {
+    /**
+     * The items of the conversation.
+     */
+    200: ConversationItemPage;
+};
+
+export type ListConversationItemsResponse = ListConversationItemsResponses[keyof ListConversationItemsResponses];
+
 export type SendOfferData = {
     body: SendOfferRequest;
     headers: {
@@ -1968,6 +4590,264 @@ export type SendOfferResponses = {
 };
 
 export type SendOfferResponse = SendOfferResponses[keyof SendOfferResponses];
+
+export type AnswerOfferData = {
+    body: AnswerOfferRequest;
+    path: {
+        /**
+         * The conversation's identifier, a UUID.
+         */
+        id: string;
+        /**
+         * The offer's identifier, a UUID: the `offer.id` of one of the conversation's messages.
+         */
+        offerId: string;
+    };
+    query?: never;
+    url: '/api/public/v1/conversations/{id}/offers/{offerId}';
+};
+
+export type AnswerOfferErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `conversations:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`conversation_not_found`, `offer_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The offer no longer waits for this answer, or is the seller's own (`offer_not_pending`), or has not reached the marketplace yet (`offer_not_on_platform`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`offer_answer_refused`, `offer_not_answered`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type AnswerOfferError = AnswerOfferErrors[keyof AnswerOfferErrors];
+
+export type AnswerOfferResponses = {
+    /**
+     * The offer's message, with its new status.
+     */
+    200: Message;
+};
+
+export type AnswerOfferResponse = AnswerOfferResponses[keyof AnswerOfferResponses];
+
+export type SetConversationAiData = {
+    body: ConversationAiRequest;
+    path: {
+        /**
+         * The conversation's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/conversations/{id}/ai';
+};
+
+export type SetConversationAiErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `conversations:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`conversation_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type SetConversationAiError = SetConversationAiErrors[keyof SetConversationAiErrors];
+
+export type SetConversationAiResponses = {
+    /**
+     * The conversation, with its `aiEnabled`.
+     */
+    200: Conversation;
+};
+
+export type SetConversationAiResponse = SetConversationAiResponses[keyof SetConversationAiResponses];
+
+export type GetShippingExtensionData = {
+    body?: never;
+    path: {
+        /**
+         * The conversation's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/conversations/{id}/shipping-extension';
+};
+
+export type GetShippingExtensionErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `conversations:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`conversation_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetShippingExtensionError = GetShippingExtensionErrors[keyof GetShippingExtensionErrors];
+
+export type GetShippingExtensionResponses = {
+    /**
+     * The extension of the conversation's sale.
+     */
+    200: ShippingExtension;
+};
+
+export type GetShippingExtensionResponse = GetShippingExtensionResponses[keyof GetShippingExtensionResponses];
+
+export type RequestShippingExtensionData = {
+    body: ShippingExtensionRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The conversation's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/conversations/{id}/shipping-extension';
+};
+
+export type RequestShippingExtensionErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `conversations:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`conversation_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Nothing to ask for this sale, nothing sent (`shipping_extension_unavailable`: the named sale's `state` and `orderId` in `error.params`, and `saleToAsk` when another sale is to ask for); or the `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type RequestShippingExtensionError = RequestShippingExtensionErrors[keyof RequestShippingExtensionErrors];
+
+export type RequestShippingExtensionResponses = {
+    /**
+     * The request is sent to the account's browser: `state` is `IN_PROGRESS`.
+     */
+    202: ShippingExtension;
+};
+
+export type RequestShippingExtensionResponse = RequestShippingExtensionResponses[keyof RequestShippingExtensionResponses];
 
 export type ListCustomersData = {
     body?: never;
@@ -2171,22 +5051,57 @@ export type ListFavoritesResponses = {
 
 export type ListFavoritesResponse = ListFavoritesResponses[keyof ListFavoritesResponses];
 
-export type UploadFileData = {
-    body: FileUploadRequest;
-    headers: {
-        /**
-         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
-         */
-        'Idempotency-Key': string;
-    };
+export type GetLabelSettingsData = {
+    body?: never;
     path?: never;
     query?: never;
-    url: '/api/public/v1/files';
+    url: '/api/public/v1/orders/label-settings';
 };
 
-export type UploadFileErrors = {
+export type GetLabelSettingsErrors = {
     /**
-     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetLabelSettingsError = GetLabelSettingsErrors[keyof GetLabelSettingsErrors];
+
+export type GetLabelSettingsResponses = {
+    /**
+     * The settings.
+     */
+    200: LabelSettings;
+};
+
+export type GetLabelSettingsResponse = GetLabelSettingsResponses[keyof GetLabelSettingsResponses];
+
+export type UpdateLabelSettingsData = {
+    body: LabelSettingsUpdateRequest;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/orders/label-settings';
+};
+
+export type UpdateLabelSettingsErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
      */
     400: ErrorResponse;
     /**
@@ -2202,14 +5117,6 @@ export type UploadFileErrors = {
      */
     403: ErrorResponse;
     /**
-     * No such resource for this seller (): another seller's is a 404 too.
-     */
-    404: ErrorResponse;
-    /**
-     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
-     */
-    409: ErrorResponse;
-    /**
      * The rate limit of the credential is reached (`rate_limited`).
      */
     429: ErrorResponse;
@@ -2218,83 +5125,21 @@ export type UploadFileErrors = {
      */
     500: ErrorResponse;
     /**
-     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
-     */
-    503: ErrorResponse;
-    /**
      * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
      */
     default: ErrorResponse;
 };
 
-export type UploadFileError = UploadFileErrors[keyof UploadFileErrors];
+export type UpdateLabelSettingsError = UpdateLabelSettingsErrors[keyof UpdateLabelSettingsErrors];
 
-export type UploadFileResponses = {
+export type UpdateLabelSettingsResponses = {
     /**
-     * The file is registered: send its bytes to `uploadUrl`.
+     * The settings, as saved.
      */
-    201: FileUpload;
+    200: LabelSettings;
 };
 
-export type UploadFileResponse = UploadFileResponses[keyof UploadFileResponses];
-
-export type GetFileData = {
-    body?: never;
-    path: {
-        /**
-         * The file's identifier, a UUID.
-         */
-        id: string;
-    };
-    query?: never;
-    url: '/api/public/v1/files/{id}';
-};
-
-export type GetFileErrors = {
-    /**
-     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
-     */
-    400: ErrorResponse;
-    /**
-     * No credential, or an unknown, revoked or expired one (`invalid_token`).
-     */
-    401: ErrorResponse;
-    /**
-     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
-     */
-    402: ErrorResponse;
-    /**
-     * The API key does not grant `items:read` (`insufficient_scope`).
-     */
-    403: ErrorResponse;
-    /**
-     * No such resource for this seller (`file_not_found`): another seller's is a 404 too.
-     */
-    404: ErrorResponse;
-    /**
-     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
-     */
-    429: ErrorResponse;
-    /**
-     * An unexpected error (`internal_error`): retry later.
-     */
-    500: ErrorResponse;
-    /**
-     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
-     */
-    default: ErrorResponse;
-};
-
-export type GetFileError = GetFileErrors[keyof GetFileErrors];
-
-export type GetFileResponses = {
-    /**
-     * The file.
-     */
-    200: File;
-};
-
-export type GetFileResponse = GetFileResponses[keyof GetFileResponses];
+export type UpdateLabelSettingsResponse = UpdateLabelSettingsResponses[keyof UpdateLabelSettingsResponses];
 
 export type ListLabelsToShipData = {
     body?: never;
@@ -2367,7 +5212,7 @@ export type ListOrdersData = {
          */
         cursor?: string;
         /**
-         * `to_send`: the sales to ship (with their label, or paid on a marketplace that ships without one); `to_pickup`: the purchases waiting at a pickup point. Every order when absent.
+         * `to_send`: the sales to ship (with their label and sold within the last 21 days, or paid on a marketplace that ships without one); `to_pickup`: the purchases waiting at a pickup point. Every order when absent.
          */
         bucket?: string;
         /**
@@ -2547,6 +5392,519 @@ export type ListOrderLabelsResponses = {
 };
 
 export type ListOrderLabelsResponse = ListOrderLabelsResponses[keyof ListOrderLabelsResponses];
+
+export type MakeOrderInvoiceData = {
+    body?: never;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The order's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/orders/{id}/invoice';
+};
+
+export type MakeOrderInvoiceErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `orders:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`order_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`no_active_business_profile`, `invoice_generation_failed`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type MakeOrderInvoiceError = MakeOrderInvoiceErrors[keyof MakeOrderInvoiceErrors];
+
+export type MakeOrderInvoiceResponses = {
+    /**
+     * The invoice, made or made again.
+     */
+    200: OrderInvoice;
+};
+
+export type MakeOrderInvoiceResponse = MakeOrderInvoiceResponses[keyof MakeOrderInvoiceResponses];
+
+export type ListSavedFiltersData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page size, 1 to 100 (50 by default).
+         */
+        limit?: number;
+        /**
+         * The `nextCursor` of the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/api/public/v1/saved-filters';
+};
+
+export type ListSavedFiltersErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListSavedFiltersError = ListSavedFiltersErrors[keyof ListSavedFiltersErrors];
+
+export type ListSavedFiltersResponses = {
+    /**
+     * A page of saved filters.
+     */
+    200: SavedFilterPage;
+};
+
+export type ListSavedFiltersResponse = ListSavedFiltersResponses[keyof ListSavedFiltersResponses];
+
+export type CreateSavedFilterData = {
+    body: SavedFilterCreateRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/saved-filters';
+};
+
+export type CreateSavedFilterErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused by a business rule (`empty_saved_filter`, `currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type CreateSavedFilterError = CreateSavedFilterErrors[keyof CreateSavedFilterErrors];
+
+export type CreateSavedFilterResponses = {
+    /**
+     * The saved filter created.
+     */
+    201: SavedFilter;
+};
+
+export type CreateSavedFilterResponse = CreateSavedFilterResponses[keyof CreateSavedFilterResponses];
+
+export type DeleteSavedFilterData = {
+    body?: never;
+    path: {
+        /**
+         * The saved filter's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/saved-filters/{id}';
+};
+
+export type DeleteSavedFilterErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`saved_filter_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type DeleteSavedFilterError = DeleteSavedFilterErrors[keyof DeleteSavedFilterErrors];
+
+export type DeleteSavedFilterResponses = {
+    /**
+     * Deleted.
+     */
+    204: void;
+};
+
+export type DeleteSavedFilterResponse = DeleteSavedFilterResponses[keyof DeleteSavedFilterResponses];
+
+export type UpdateSavedFilterData = {
+    body: SavedFilterUpdateRequest;
+    path: {
+        /**
+         * The saved filter's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/saved-filters/{id}';
+};
+
+export type UpdateSavedFilterErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`saved_filter_not_found`, `account_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Refused by a business rule (`empty_saved_filter`, `currency_mismatch`): see `error.message` and `error.params`.
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UpdateSavedFilterError = UpdateSavedFilterErrors[keyof UpdateSavedFilterErrors];
+
+export type UpdateSavedFilterResponses = {
+    /**
+     * The saved filter, changed.
+     */
+    200: SavedFilter;
+};
+
+export type UpdateSavedFilterResponse = UpdateSavedFilterResponses[keyof UpdateSavedFilterResponses];
+
+export type UploadFileData = {
+    body: FileUploadRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/files';
+};
+
+export type UploadFileErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type UploadFileError = UploadFileErrors[keyof UploadFileErrors];
+
+export type UploadFileResponses = {
+    /**
+     * The file is registered: send its bytes to `uploadUrl`.
+     */
+    201: FileUpload;
+};
+
+export type UploadFileResponse = UploadFileResponses[keyof UploadFileResponses];
+
+export type ImportFileData = {
+    body: FileImportRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/files/import';
+};
+
+export type ImportFileErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Nothing stored: `file_url_refused` (not a public `https` address: credentials in it, a private, internal or special address, or a redirection to one); `file_url_unreachable` (no `2xx` answer within 20 seconds, 3 redirections at most); `file_too_large` (the photo weighs more than 20 MiB); `file_type_unsupported` (the bytes are not a JPEG, PNG, WebP, HEIC or HEIF image).
+     */
+    422: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Nothing stored, the key is freed: `file_import_busy` (no turn within 20 seconds: one import at a time per seller, a few at once on the server; nothing was read, send it again in a few seconds), `Retry-After` in seconds; or the replay guarantee is unavailable (`idempotency_unavailable`). Retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ImportFileError = ImportFileErrors[keyof ImportFileErrors];
+
+export type ImportFileResponses = {
+    /**
+     * The photo is stored; `Location` is its address in the API.
+     */
+    201: File;
+};
+
+export type ImportFileResponse = ImportFileResponses[keyof ImportFileResponses];
+
+export type GetFileData = {
+    body?: never;
+    path: {
+        /**
+         * The file's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/files/{id}';
+};
+
+export type GetFileErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`file_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetFileError = GetFileErrors[keyof GetFileErrors];
+
+export type GetFileResponses = {
+    /**
+     * The file.
+     */
+    200: File;
+};
+
+export type GetFileResponse = GetFileResponses[keyof GetFileResponses];
 
 export type ListCatalogCategoriesData = {
     body?: never;
@@ -3921,3 +7279,445 @@ export type ListWebhookEventTypesResponses = {
 };
 
 export type ListWebhookEventTypesResponse = ListWebhookEventTypesResponses[keyof ListWebhookEventTypesResponses];
+
+export type GetAiPhotoOfferData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/ai-photos/offer';
+};
+
+export type GetAiPhotoOfferErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetAiPhotoOfferError = GetAiPhotoOfferErrors[keyof GetAiPhotoOfferErrors];
+
+export type GetAiPhotoOfferResponses = {
+    /**
+     * The offer.
+     */
+    200: AiPhotoOffer;
+};
+
+export type GetAiPhotoOfferResponse = GetAiPhotoOfferResponses[keyof GetAiPhotoOfferResponses];
+
+export type ListAiPhotosData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * The item whose AI photos are read.
+         */
+        itemId: number;
+        /**
+         * Page size, 1 to 100 (50 by default).
+         */
+        limit?: number;
+        /**
+         * The `nextCursor` of the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/api/public/v1/ai-photos';
+};
+
+export type ListAiPhotosErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListAiPhotosError = ListAiPhotosErrors[keyof ListAiPhotosErrors];
+
+export type ListAiPhotosResponses = {
+    /**
+     * A page of the item's AI photos.
+     */
+    200: AiPhotoPage;
+};
+
+export type ListAiPhotosResponse = ListAiPhotosResponses[keyof ListAiPhotosResponses];
+
+export type CreateAiPhotoData = {
+    body: AiPhotoCreateRequest;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/public/v1/ai-photos';
+};
+
+export type CreateAiPhotoErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, `ai_photos_instructions_too_long`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`), or the seller's AI credits do not cover the photo (`ai_photos_not_enough_credits`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`), or AI photos are not open for this seller yet (`ai_photos_not_open`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`ai_photos_item_not_found`, `ai_photos_source_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Nothing done: the seller has not accepted the processing of their photos in the app (`ai_photos_consent_required`, `ai_photos_consent_outdated`), the `requestId` is another photo's (`ai_photos_request_id_taken`) or still being asked for (`ai_photos_request_in_progress`); or the `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * Refused, nothing charged (`ai_photos_type_not_available`, `ai_photos_worn_not_allowed`, `ai_photos_background_invalid`, `ai_photos_background_refused`, `ai_photos_request_id_reused`): see `error.message`.
+     */
+    422: ErrorResponse;
+    /**
+     * Nothing made nor charged: the rate limit of the credential is reached (`rate_limited`), too many AI photos were asked for in a short time (`ai_photos_rate_limited`), or the month's AI photos are used up for now (`ai_photos_spend_cap_reached`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type CreateAiPhotoError = CreateAiPhotoErrors[keyof CreateAiPhotoErrors];
+
+export type CreateAiPhotoResponses = {
+    /**
+     * The photo is being made (`SENT`), or it already ended in failure with its credits given back (`FAILED`).
+     */
+    202: AiPhoto;
+};
+
+export type CreateAiPhotoResponse = CreateAiPhotoResponses[keyof CreateAiPhotoResponses];
+
+export type GetAiPhotoData = {
+    body?: never;
+    path: {
+        /**
+         * The AI photo's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/ai-photos/{id}';
+};
+
+export type GetAiPhotoErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`ai_photos_request_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type GetAiPhotoError = GetAiPhotoErrors[keyof GetAiPhotoErrors];
+
+export type GetAiPhotoResponses = {
+    /**
+     * The AI photo.
+     */
+    200: AiPhoto;
+};
+
+export type GetAiPhotoResponse = GetAiPhotoResponses[keyof GetAiPhotoResponses];
+
+export type KeepAiPhotoData = {
+    body?: never;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The AI photo's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/ai-photos/{id}/keep';
+};
+
+export type KeepAiPhotoErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`), or AI photos are not open for this seller yet (`ai_photos_not_open`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`ai_photos_request_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Nothing done: the photo is not `DELIVERED` (`ai_photos_not_delivered`) or the item already has 20 photos (`ai_photos_item_full`); or the `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type KeepAiPhotoError = KeepAiPhotoErrors[keyof KeepAiPhotoErrors];
+
+export type KeepAiPhotoResponses = {
+    /**
+     * The AI photo, `KEPT`.
+     */
+    200: AiPhoto;
+};
+
+export type KeepAiPhotoResponse = KeepAiPhotoResponses[keyof KeepAiPhotoResponses];
+
+export type DiscardAiPhotoData = {
+    body?: never;
+    headers: {
+        /**
+         * 1 to 255 characters, unique per write: a retry with the same key and the same request answers the first response again (`Idempotent-Replayed: true`), without running the write twice.
+         */
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * The AI photo's identifier, a UUID.
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/public/v1/ai-photos/{id}/discard';
+};
+
+export type DiscardAiPhotoErrors = {
+    /**
+     * A malformed request: `bad_request`, `error_body_invalid`, or no `Idempotency-Key` (`idempotency_key_required`).
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:write` (`insufficient_scope`), or AI photos are not open for this seller yet (`ai_photos_not_open`).
+     */
+    403: ErrorResponse;
+    /**
+     * No such resource for this seller (`ai_photos_request_not_found`): another seller's is a 404 too.
+     */
+    404: ErrorResponse;
+    /**
+     * Nothing done: the photo is not `DELIVERED` (`ai_photos_not_delivered`); or the `Idempotency-Key` was used with another request (`idempotency_key_reused`), or its first request is still running (`idempotency_in_progress`).
+     */
+    409: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * The replay guarantee is unavailable (`idempotency_unavailable`): retry later with the same key.
+     */
+    503: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type DiscardAiPhotoError = DiscardAiPhotoErrors[keyof DiscardAiPhotoErrors];
+
+export type DiscardAiPhotoResponses = {
+    /**
+     * The AI photo, `DISCARDED`.
+     */
+    200: AiPhoto;
+};
+
+export type DiscardAiPhotoResponse = DiscardAiPhotoResponses[keyof DiscardAiPhotoResponses];
+
+export type ListAiRepublicationBackgroundsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Page size, 1 to 100 (50 by default).
+         */
+        limit?: number;
+        /**
+         * The `nextCursor` of the previous page.
+         */
+        cursor?: string;
+    };
+    url: '/api/public/v1/ai-photos/republication-backgrounds';
+};
+
+export type ListAiRepublicationBackgroundsErrors = {
+    /**
+     * A malformed request: `bad_request`, `invalid_limit`, `invalid_cursor`.
+     */
+    400: ErrorResponse;
+    /**
+     * No credential, or an unknown, revoked or expired one (`invalid_token`).
+     */
+    401: ErrorResponse;
+    /**
+     * The seller's plan does not include the public API (`subscriptions_limit_exceeded`, `params.limit` = `PUBLIC_API`).
+     */
+    402: ErrorResponse;
+    /**
+     * The API key does not grant `items:read` (`insufficient_scope`).
+     */
+    403: ErrorResponse;
+    /**
+     * The rate limit of the credential is reached (`rate_limited`, `Retry-After`).
+     */
+    429: ErrorResponse;
+    /**
+     * An unexpected error (`internal_error`): retry later.
+     */
+    500: ErrorResponse;
+    /**
+     * Any other error, in the same envelope (`{"error": {code, message, params, requestId}}`).
+     */
+    default: ErrorResponse;
+};
+
+export type ListAiRepublicationBackgroundsError = ListAiRepublicationBackgroundsErrors[keyof ListAiRepublicationBackgroundsErrors];
+
+export type ListAiRepublicationBackgroundsResponses = {
+    /**
+     * A page of backgrounds.
+     */
+    200: AiRepublicationBackgroundPage;
+};
+
+export type ListAiRepublicationBackgroundsResponse = ListAiRepublicationBackgroundsResponses[keyof ListAiRepublicationBackgroundsResponses];
